@@ -1,0 +1,63 @@
+# Rules that make pathx the only way to reach the disk, described in README.md.
+version: "2"
+
+linters:
+  enable:
+    - forbidigo
+    - nolintlint
+
+  settings:
+    forbidigo:
+      # Look at what a name refers to, so that a renamed import is no way around.
+      analyze-types: true
+      forbid:
+        - pattern: ^os\.(Chdir|Chmod|Chown|Chtimes|CopyFS|Create|CreateTemp|DirFS|Lchown|Link|Lstat|Mkdir|MkdirAll|MkdirTemp|Open|OpenFile|OpenRoot|ReadFile|Readlink|Remove|RemoveAll|Rename|Stat|Symlink|Truncate|WriteFile)$
+          pkg: ^os$
+          msg: it follows ".." and symlinks anywhere; use the pathx.OSPath method of the same name, which stays in its root
+        - pattern: ^os\.OpenInRoot$
+          pkg: ^os$
+          msg: use pathx.OSPath.Join, then Open
+        - pattern: ^os\.ReadDir$
+          pkg: ^os$
+          msg: use pathx.OSPath.WalkDir, or fs.ReadDir with pathx.OSPath.DirFS
+        - pattern: ^os\.(Executable|Getwd|TempDir|UserCacheDir|UserConfigDir|UserHomeDir)$
+          pkg: ^os$
+          msg: use the pathx function of the same name, which gives an OSPath
+        - pattern: ^filepath\.(Join|Separator)$
+          pkg: ^path/filepath$
+          msg: it lets ".." climb out of the directory; make a pathx.OSSubPath of the name and use pathx.OSPath.Join
+        - pattern: ^filepath\.Abs$
+          pkg: ^path/filepath$
+          msg: use pathx.ConvertFromWorkingDir, which says that it resolves from the current directory
+        - pattern: ^filepath\.(Clean|FromSlash|IsAbs|IsLocal|Localize|VolumeName)$
+          pkg: ^path/filepath$
+          msg: use pathx.ConvertToOSPath or pathx.ConvertToOSSubPath, which check and clean the text once
+        - pattern: ^filepath\.(EvalSymlinks|Glob|Rel|WalkDir)$
+          pkg: ^path/filepath$
+          msg: use the pathx.OSPath method of the same name
+        - pattern: ^filepath\.Walk$
+          pkg: ^path/filepath$
+          msg: use pathx.OSPath.WalkDir
+        - pattern: ^filepath\.(Base|Dir|Ext|Split)$
+          pkg: ^path/filepath$
+          msg: use pathx.OSPath.Name or Ext, or ConvertAndJoin("..") for the directory
+        - pattern: ^filepath\.ToSlash$
+          pkg: ^path/filepath$
+          msg: use pathx.OSSubPath.ToSlash
+        - pattern: ^ioutil\.
+          pkg: ^io/ioutil$
+          msg: use the methods of pathx.OSPath
+        - pattern: ^http\.(Dir|ServeFile)$
+          pkg: ^net/http$
+          msg: it follows symlinks anywhere; use http.ServeContent with pathx.OSPath.Open, or http.FS with pathx.OSPath.DirFS
+    nolintlint:
+      # An exception names the rule it is for, and says why.
+      require-specific: true
+      require-explanation: true
+
+  exclusions:
+    rules:
+      # Tests use package os on purpose, to check pathx from the outside.
+      - path: _test\.go$
+        linters:
+          - forbidigo
