@@ -1,26 +1,16 @@
-// Package pathx is file paths as values, in the operating system's own form:
-// OSPath, absolute and confined to a root directory, for files on disk; and
-// OSSubPath, a relative path that stays below what it is joined onto. Each is a
-// struct, so only this package makes one without checking it; everything that
-// builds one from text checks it, and fails on what the path cannot hold,
-// since a path has no escaping to fall back on.
+// Package pathx is a path handling library to prevent path traversal attacks.
 //
-// The aim is that no file operation lands somewhere its author did not expect,
-// through a subtlety of joining paths or of symlinks: a ".." in joined text, an
-// absolute piece that replaces what came before it, a symlink on the way. So
-// what is joined onto an OSPath, and what is done with it, stays in its root,
-// or fails.
+// A program that builds file paths can be tricked into reading or writing files it never meant to touch.
+// With pathx you choose a safe root directory once, and pathx operations cannot escape it silently.
 //
-// Leaving a root on purpose is another matter: where the code says so, it is
-// trusted. EvalSymlinks follows symlinks wherever they lead, String gives the
-// path as text for anything else to use, and a new OSPath, with its own root,
-// can be built from that text:
+//	uploads, err := pathx.ConvertToOSPath("/srv/uploads") // the folder to stay in
+//	image, err := uploads.ConvertAndJoin(name)            // fails for "../../etc/passwd"
+//	content, err := image.ReadFile()                      // fails for a symlink that leads out
 //
-//	config, err := pathx.ConvertToOSPath(directory.String(), "../shared/config.json")
+// Any attempt to escape the safe root gives an [EscapeError].
 //
-// Text that is not absolute is refused, rather than quietly resolved from the
-// current directory. Where that is what is meant, as for a command's argument,
-// say so:
+// # Types
 //
-//	source, err := pathx.ConvertFromWorkingDir(argument)
+//   - [OSPath] is an absolute path with a safe root, and the file operations we can safely perform on that path
+//   - [OSSubPath] is a relative path that never climbs above where it starts, so it is safe to join onto any OSPath.
 package pathx

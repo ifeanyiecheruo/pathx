@@ -44,15 +44,15 @@ Do not print, and do not log with the default logger or a privately created one.
 
 ```go
 func readConfig(name string) (data []byte, err error) {
-	file, err := os.Open(name)
-	if err != nil {
-		return nil, err
-	}
-	defer func() {
-		err = errors.Join(err, file.Close())
-	}()
+    file, err := os.Open(name)
+    if err != nil {
+        return nil, err
+    }
+    defer func() {
+        err = errors.Join(err, file.Close())
+    }()
 
-	return io.ReadAll(file)
+    return io.ReadAll(file)
 }
 ```
 

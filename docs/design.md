@@ -1,6 +1,6 @@
 # How pathx prevents path traversal
 
-A program that builds file paths can be tricked into reading or writing files it never meant to touch. With pathx you choose a safe folder once, and pathx operations cannot escape it silently:
+A program that builds file paths can be tricked into reading or writing files it never meant to touch. With pathx you choose a safe root directory once, and pathx operations cannot escape it silently:
 
 - path operations that would escape the safe root are refused
 - file system operations reject **symlinks** that would escape the safe root
@@ -43,6 +43,7 @@ image2, err2 := uploads.ConvertAndJoin(name) // fails for "../../etc/passwd"
 | A folder you trust from your configuration | `ConvertToOSPath` |
 | An argument from whoever runs the program | `ConvertFromWorkingDir` |
 | Your own folder in a well-known place | `UserConfigDir`, `UserCacheDir`, `TempDir`, ... |
+| A need for a new temporary folder | `MkdirTemp` |
 
 Never make an `OSPath` from a name you do not trust: its root would be wherever the name leads.
 
