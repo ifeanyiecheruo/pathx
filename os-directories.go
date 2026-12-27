@@ -24,6 +24,24 @@ func TempDir(elem ...OSSubPath) (OSPath, error) {
 	return systemPath(func() (string, error) { return os.TempDir(), nil }, elem)
 }
 
+// MkdirTemp creates a new directory, with the permissions 0o700, in the one for
+// temporary files, and gives its path, as its own root. Its name is made from
+// pattern as OSPath.CreateTemp makes one. The caller removes it, which takes
+// RemoveAllOptions.RemoveRoot.
+//
+// For one in another directory, and in its root, use OSPath.MkdirTemp.
+func MkdirTemp(pattern string) (OSPath, error) {
+	temp, err := TempDir()
+	if err != nil {
+		return OSPath{}, err
+	}
+	directory, err := temp.MkdirTemp(pattern)
+	if err != nil {
+		return OSPath{}, err
+	}
+	return OSPath{root: directory.String()}, nil
+}
+
 // UserCacheDir is the directory for the current user's cached data with elem
 // joined on, as its own root: a program names its own part of it.
 func UserCacheDir(elem ...OSSubPath) (OSPath, error) { return systemPath(os.UserCacheDir, elem) }

@@ -11,9 +11,12 @@ linters:
       # Look at what a name refers to, so that a renamed import is no way around.
       analyze-types: true
       forbid:
-        - pattern: ^os\.(Chdir|Chmod|Chown|Chtimes|CopyFS|Create|CreateTemp|DirFS|Lchown|Link|Lstat|Mkdir|MkdirAll|MkdirTemp|Open|OpenFile|OpenRoot|ReadFile|Readlink|Remove|RemoveAll|Rename|Stat|Symlink|Truncate|WriteFile)$
+        - pattern: ^os\.(Chdir|Chmod|Chown|Chtimes|CopyFS|Create|CreateTemp|DirFS|Lchown|Link|Lstat|Mkdir|MkdirAll|Open|OpenFile|OpenRoot|ReadFile|Readlink|Remove|RemoveAll|Rename|Stat|Symlink|Truncate|WriteFile)$
           pkg: ^os$
           msg: it follows ".." and symlinks anywhere; use the pathx.OSPath method of the same name, which stays in its root
+        - pattern: ^os\.MkdirTemp$
+          pkg: ^os$
+          msg: use pathx.MkdirTemp, or the pathx.OSPath method of the same name for one in another directory
         - pattern: ^os\.OpenInRoot$
           pkg: ^os$
           msg: use pathx.OSPath.Join, then Open

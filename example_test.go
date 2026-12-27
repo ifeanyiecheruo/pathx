@@ -4,18 +4,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"os"
 
 	"github.com/ifeanyiecheruo/pathx"
 )
 
 // Store a file under a name from someone else, such as the client of a server.
 func Example() {
-	directory, err := os.MkdirTemp("", "uploads")
-	if err != nil {
-		panic(err)
-	}
-	uploads, err := pathx.ConvertToOSPath(directory) // the root
+	uploads, err := pathx.MkdirTemp("uploads-*") // the root
 	if err != nil {
 		panic(err)
 	}
@@ -124,11 +119,7 @@ func ExampleOSPath_Join() {
 }
 
 func ExampleOSPath_WalkDir() {
-	directory, err := os.MkdirTemp("", "uploads")
-	if err != nil {
-		panic(err)
-	}
-	uploads, err := pathx.ConvertToOSPath(directory)
+	uploads, err := pathx.MkdirTemp("uploads-*")
 	if err != nil {
 		panic(err)
 	}
@@ -137,11 +128,14 @@ func ExampleOSPath_WalkDir() {
 			panic(err)
 		}
 	}()
-	pets := uploads.Join(pathx.MustParseOSSubPath("pets"))
+	petsSubPath := pathx.MustParseOSSubPath("pets")
+	pets := uploads.Join(petsSubPath)
 	if err := pets.Mkdir(0o755); err != nil {
 		panic(err)
 	}
-	if err := pets.Join(pathx.MustParseOSSubPath("cat.txt")).WriteFile(nil, 0o600); err != nil {
+
+	catsSubPath := pathx.MustParseOSSubPath("cat.txt")
+	if err := pets.Join(catsSubPath).WriteFile(nil, 0o600); err != nil {
 		panic(err)
 	}
 

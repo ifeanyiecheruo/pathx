@@ -239,6 +239,8 @@ func (p OSPath) CreateTemp(pattern string) (*os.File, OSPath, error) {
 
 // MkdirTemp creates a new directory in the directory at p, named as CreateTemp
 // names a file, and gives its path, in the same root. The caller removes it.
+// The top level function MkdirTemp is a helper to create
+// temporary directories in the system's temporary folder.
 func (p OSPath) MkdirTemp(pattern string) (OSPath, error) {
 	path, err := p.tempPath(pattern)
 	if err != nil {
